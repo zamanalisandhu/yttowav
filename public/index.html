@@ -153,6 +153,28 @@ function encodeWav(audio) {
   return new Blob([buf], { type: 'audio/wav' });
 }
 
+// Cobalt streams its WAV, so the header says "size unknown" (0xFFFFFFFF).
+// Many players reject that as unsupported, so write the real sizes in.
+function fixWavHeader(buffer) {
+  const v = new DataView(buffer);
+  const tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+  if (buffer.byteLength < 44 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null;
+  v.setUint32(4, buffer.byteLength - 8, true);
+  let o = 12;
+  while (o + 8 <= buffer.byteLength) {
+    const id = tag(o), size = v.getUint32(o + 4, true);
+    if (id === 'data') {
+      let dataSize = buffer.byteLength - o - 8;
+      const align = v.getUint16(32, true) || 1;
+      dataSize -= dataSize % align;
+      v.setUint32(o + 4, dataSize, true);
+      return buffer;
+    }
+    o += 8 + size + (size & 1);
+  }
+  return null;
+}
+
 function safeName(t) { return (t || 'youtube_audio').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'youtube_audio'; }
 
 $('form').addEventListener('submit', async (e) => {
@@ -178,13 +200,15 @@ $('form').addEventListener('submit', async (e) => {
     $('meta').textContent = [info.author, fmtTime(info.duration), `${info.ext.toUpperCase()} via ${info.source}`].filter(Boolean).join(' · ');
     $('info').style.display = 'flex';
     $('orig').href = info.stream_url + '&dl=1';
-    $('orig').textContent = `Original (.${info.ext})`;
+    $('orig').textContent = info.isWav ? 'Original (unfixed WAV)' : `Original .${info.ext} (not WAV)`;
+    $('orig').style.display = info.isWav ? 'none' : '';
 
     const data = await download(info.stream_url, info.contentLength);
 
     let wav;
-    if (info.isWav) {
-      wav = new Blob([data], { type: 'audio/wav' });
+    const fixed = info.isWav ? fixWavHeader(data) : null;
+    if (fixed) {
+      wav = new Blob([fixed], { type: 'audio/wav' });
     } else {
       setStatus('Converting to WAV…');
       const rate = Number($('rate').value);
