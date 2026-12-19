@@ -25,3 +25,39 @@ test('OPTIONS preflight', async () => {
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
 });
+
+test('retries a blocked round and returns the old response shape', async () => {
+  const realFetch = globalThis.fetch;
+  let playerCalls = 0;
+  globalThis.fetch = async (input, init) => {
+    const u = String(input instanceof Request ? input.url : input);
+    if (u.includes('/oembed')) return new Response(JSON.stringify({ title: 'From oEmbed' }));
+    playerCalls++;
+    const client = JSON.parse(init.body).context.client.clientName;
+    if (playerCalls <= 5 || client !== 'ANDROID_VR') {
+      return new Response(JSON.stringify({ playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'bot' } }));
+    }
+    return new Response(JSON.stringify({
+      playabilityStatus: { status: 'OK' },
+      videoDetails: { title: 'Real Title' },
+      streamingData: { adaptiveFormats: [
+        { mimeType: 'audio/webm', bitrate: 50, url: 'https://rr1.googlevideo.com/low' },
+        { mimeType: 'audio/webm', bitrate: 160, url: 'https://rr1.googlevideo.com/high' },
+      ] },
+    }));
+  };
+  try {
+    const res = await call('/?id=dQw4w9WgXcQ&debug=1');
+    const d = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(d.success, true);
+    assert.equal(d.title, 'Real Title');
+    assert.equal(d.audio_url, 'https://rr1.googlevideo.com/high');
+    assert.match(d.stream_url, /^https:\/\/w\.test\/\?stream=1&title=Real%20Title&url=/);
+    assert.equal(d.client, 'ANDROID_VR');
+    assert.ok(d.errors.some((e) => e.startsWith('round 1 ANDROID_VR: LOGIN_REQUIRED')));
+    for (const k of ['thumbnail_url', 'quality']) assert.ok(d[k]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

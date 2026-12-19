@@ -135,107 +135,111 @@ export default {
 
     let videoTitle = `YouTube Video (${videoId})`;
     const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-
-    // Try fetching title from YouTube oEmbed if possible
-    try {
-      const oembedRes = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-      if (oembedRes.ok) {
-        const oembedData = await oembedRes.json();
-        if (oembedData && oembedData.title) {
-          videoTitle = oembedData.title;
-        }
-      }
-    } catch (e) {}
-
-    // Iterate through profiles until high-quality audio stream is extracted.
-    // YouTube's bot check comes and goes, so if every profile fails, try the
-    // whole round again (3 rounds in total, ~0.5 s each) before giving up.
+    const startedAt = Date.now();
     const debug = url.searchParams.get("debug") === "1";
     const errors = [];
-    for (let round = 1; round <= 3; round++) {
-    if (round > 1) await new Promise((r) => setTimeout(r, 250));
-    for (const client of clientProfiles) {
-      try {
-        const ytRes = await fetch('https://www.youtube.com/youtubei/v1/player', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36'
-          },
-          body: JSON.stringify({
-            videoId: videoId,
-            context: { client }
-          })
-        });
 
-        if (!ytRes.ok) errors.push(`round ${round} ${client.clientName}: HTTP ${ytRes.status}`);
-        if (ytRes.ok) {
-          const data = await ytRes.json();
-          const playability = data.playabilityStatus?.status;
-          if (playability && playability !== "OK") {
-            errors.push(`round ${round} ${client.clientName}: ${playability} ${data.playabilityStatus?.reason || ""}`.trim());
-          }
-          if (data.videoDetails && data.videoDetails.title) {
-            videoTitle = data.videoDetails.title;
-          }
+    // Title from YouTube oEmbed, fetched at the same time as the streams.
+    const oembedTitle = fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => (d && d.title) || null)
+      .catch(() => null);
 
-          const adaptive = data.streamingData?.adaptiveFormats || [];
-          let bestUrl = null;
-          let maxBitrate = 0;
+    // Asks one client profile for the best audio stream; throws if it has none.
+    const tryClient = async (client, round) => {
+      const ytRes = await fetch('https://www.youtube.com/youtubei/v1/player', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36'
+        },
+        body: JSON.stringify({
+          videoId: videoId,
+          context: { client }
+        })
+      });
+      if (!ytRes.ok) throw new Error(`round ${round} ${client.clientName}: HTTP ${ytRes.status}`);
 
-          // Find highest-bitrate direct audio stream
-          for (const fmt of adaptive) {
-            if (fmt.mimeType && fmt.mimeType.includes('audio') && fmt.url) {
-              const bitrate = fmt.bitrate || 0;
-              if (bitrate >= maxBitrate) {
-                maxBitrate = bitrate;
-                bestUrl = fmt.url;
-              }
-            }
-          }
+      const data = await ytRes.json();
+      const playability = data.playabilityStatus?.status;
+      const adaptive = data.streamingData?.adaptiveFormats || [];
+      let bestUrl = null;
+      let maxBitrate = 0;
 
-          // Fallback to progressive video+audio formats if audio-only format is missing
-          if (!bestUrl && data.streamingData?.formats) {
-            for (const fmt of data.streamingData.formats) {
-              if (fmt.url) {
-                bestUrl = fmt.url;
-                break;
-              }
-            }
-          }
-
-          if (bestUrl) {
-            const cleanTitle = videoTitle.replace(/[^\w\s\-\.]+/g, '').replace(/\s+/g, ' ').trim();
-            const streamProxyUrl = `${url.origin}/?stream=1&title=${encodeURIComponent(cleanTitle)}&url=${encodeURIComponent(bestUrl)}`;
-
-            return new Response(JSON.stringify({
-              success: true,
-              title: videoTitle,
-              thumbnail_url: thumbUrl,
-              audio_url: bestUrl,
-              stream_url: streamProxyUrl,
-              quality: "Studio Quality Audio (WAV)"
-            }), {
-              status: 200,
-              headers: {
-                "Content-Type": "application/json; charset=utf-8",
-                "Access-Control-Allow-Origin": "*",
-                "Cache-Control": "public, max-age=3600"
-              }
-            });
+      // Find highest-bitrate direct audio stream
+      for (const fmt of adaptive) {
+        if (fmt.mimeType && fmt.mimeType.includes('audio') && fmt.url) {
+          const bitrate = fmt.bitrate || 0;
+          if (bitrate >= maxBitrate) {
+            maxBitrate = bitrate;
+            bestUrl = fmt.url;
           }
         }
-      } catch (e) {
-        // Continue to next client profile
-        errors.push(`round ${round} ${client.clientName}: ${e.message}`);
+      }
+
+      // Fallback to progressive video+audio formats if audio-only format is missing
+      if (!bestUrl && data.streamingData?.formats) {
+        for (const fmt of data.streamingData.formats) {
+          if (fmt.url) {
+            bestUrl = fmt.url;
+            break;
+          }
+        }
+      }
+
+      if (!bestUrl) {
+        const why = playability && playability !== "OK"
+          ? `${playability} ${data.playabilityStatus?.reason || ""}`.trim()
+          : "no direct audio url";
+        throw new Error(`round ${round} ${client.clientName}: ${why}`);
+      }
+      return { bestUrl, title: data.videoDetails?.title || null, client: client.clientName };
+    };
+
+    // All profiles run at the same time; the first one with audio wins.
+    // YouTube's bot check comes and goes, so a failed round is tried again,
+    // but no new round starts after 3.5 s (yt-to-wav.com waits 4.5 s).
+    let found = null;
+    for (let round = 1; round <= 3 && !found; round++) {
+      if (round > 1) {
+        if (Date.now() - startedAt > 3500) break;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      try {
+        found = await Promise.any(clientProfiles.map((client) => tryClient(client, round)));
+      } catch (agg) {
+        for (const e of agg.errors || []) errors.push(e.message);
       }
     }
+
+    if (found) {
+      videoTitle = found.title || (await oembedTitle) || videoTitle;
+      const bestUrl = found.bestUrl;
+      const cleanTitle = videoTitle.replace(/[^\w\s\-\.]+/g, '').replace(/\s+/g, ' ').trim();
+      const streamProxyUrl = `${url.origin}/?stream=1&title=${encodeURIComponent(cleanTitle)}&url=${encodeURIComponent(bestUrl)}`;
+
+      return new Response(JSON.stringify({
+        success: true,
+        title: videoTitle,
+        thumbnail_url: thumbUrl,
+        audio_url: bestUrl,
+        stream_url: streamProxyUrl,
+        quality: "Studio Quality Audio (WAV)",
+        ...(debug ? { client: found.client, elapsed_ms: Date.now() - startedAt, colo: request.cf?.colo || null, errors } : {})
+      }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=3600"
+        }
+      });
     }
 
     return new Response(JSON.stringify({
       success: false,
       message: "Could not extract video audio stream via Cloudflare Edge. Falling back to local server engine.",
-      ...(debug ? { colo: request.cf?.colo || null, errors } : {})
+      ...(debug ? { elapsed_ms: Date.now() - startedAt, colo: request.cf?.colo || null, errors } : {})
     }), {
       status: 404,
       headers: {
