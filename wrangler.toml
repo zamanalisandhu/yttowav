@@ -2,20 +2,5 @@ name = "yt-to-wav"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
-# The web page in ./public. Requests to /api/* go to the worker.
-[assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = ["/api/*", "/health", "/ping", "/"]
-
 [observability]
 enabled = true
-
-[vars]
-# Your own Cobalt server (optional, but the most reliable). Example:
-# COBALT_API_URL = "https://cobalt.example.com/"
-# Set the key as a secret:  npx wrangler secret put COBALT_API_KEY
-COBALT_API_URL = ""
-# Comma-separated public Cobalt servers to try last. Remove this line to use
-# the built-in list, or set it to "" to turn public servers off.
-# COBALT_PUBLIC_INSTANCES = "https://a.example,https://b.example"

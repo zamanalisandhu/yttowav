@@ -1,3 +1,0 @@
-# ads.txt for https://yt-to-wav.com/
-# Add your Google AdSense publisher ID line here via Admin Settings
-# Example: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
