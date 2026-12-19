@@ -55,6 +55,16 @@ const CLIENTS = [
   },
 ];
 
+// Exactly the requests the earlier worker sent (Chrome User-Agent, no client
+// headers). Tried first because they were working in production.
+const LEGACY_CLIENTS = [
+  { clientName: 'ANDROID_VR', clientVersion: '1.50.2', deviceMake: 'Oculus', deviceModel: 'Quest 3', hl: 'en', gl: 'US' },
+  { clientName: 'VISIONOS', clientVersion: '1.0.2', hl: 'en', gl: 'US' },
+  { clientName: 'ANDROID', clientVersion: '19.02.39', androidSdkVersion: 30, hl: 'en', gl: 'US' },
+  { clientName: 'IOS', clientVersion: '19.45.4', deviceMake: 'Apple', deviceModel: 'iPhone16,2', hl: 'en', gl: 'US' },
+  { clientName: 'MWEB', clientVersion: '2.20240306.01.00', hl: 'en', gl: 'US' },
+].map((context) => ({ name: `LEGACY_${context.clientName}`, legacy: true, context }));
+
 const DEFAULT_PUBLIC_COBALT = [
   'https://api.cobalt.liubquanti.click',
   'https://rue-cobalt.xenon.zone',
@@ -180,7 +190,13 @@ async function tryCobalt(base, apiKey, videoId) {
 }
 
 async function tryInnertube(client, videoId) {
-  const res = await fetchWithTimeout('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+  const res = client.legacy
+    ? await fetchWithTimeout('https://www.youtube.com/youtubei/v1/player', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': BROWSER_UA },
+      body: JSON.stringify({ videoId, context: { client: client.context } }),
+    }, 10000)
+    : await fetchWithTimeout('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -209,6 +225,7 @@ async function tryInnertube(client, videoId) {
 
   const mimeType = best.mimeType.split(';')[0];
   return {
+    legacy: Boolean(client.legacy),
     url: best.url,
     mimeType,
     ext: extFromMime(mimeType),
@@ -231,7 +248,7 @@ async function resolve(videoId, env, skip = new Set()) {
     }
   }
 
-  for (const client of CLIENTS) {
+  for (const client of [...LEGACY_CLIENTS, ...CLIENTS]) {
     const key = `innertube-${client.name.toLowerCase()}`;
     if (skip.has(key) || skip.has('innertube')) continue;
     try {
@@ -275,6 +292,7 @@ async function handleResolve(url, env) {
   const title = result.title || meta.title || `YouTube ${videoId}`;
   const author = result.author || meta.author || null;
   const qs = new URLSearchParams({ u: result.url, title, ext: result.ext, type: result.mimeType });
+  if (result.legacy) qs.set('lg', '1');
   return json({
     success: true,
     videoId,
@@ -303,7 +321,7 @@ async function handleStream(request, url, env) {
 
   // googlevideo links name the client that made them (&c=ANDROID_VR):
   // download with that client's User-Agent.
-  const client = CLIENTS.find((c) => c.name === target.searchParams.get('c'));
+  const client = url.searchParams.get('lg') === '1' ? null : CLIENTS.find((c) => c.name === target.searchParams.get('c'));
   const headers = { 'User-Agent': client ? client.ua : BROWSER_UA, Accept: '*/*', 'Accept-Encoding': 'identity' };
   const range = request.headers.get('Range');
   if (range) headers.Range = range;
