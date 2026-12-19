@@ -147,7 +147,13 @@ export default {
       }
     } catch (e) {}
 
-    // Iterate through profiles until high-quality audio stream is extracted
+    // Iterate through profiles until high-quality audio stream is extracted.
+    // YouTube's bot check comes and goes, so if every profile fails, try the
+    // whole round again (3 rounds in total, ~0.5 s each) before giving up.
+    const debug = url.searchParams.get("debug") === "1";
+    const errors = [];
+    for (let round = 1; round <= 3; round++) {
+    if (round > 1) await new Promise((r) => setTimeout(r, 250));
     for (const client of clientProfiles) {
       try {
         const ytRes = await fetch('https://www.youtube.com/youtubei/v1/player', {
@@ -162,8 +168,13 @@ export default {
           })
         });
 
+        if (!ytRes.ok) errors.push(`round ${round} ${client.clientName}: HTTP ${ytRes.status}`);
         if (ytRes.ok) {
           const data = await ytRes.json();
+          const playability = data.playabilityStatus?.status;
+          if (playability && playability !== "OK") {
+            errors.push(`round ${round} ${client.clientName}: ${playability} ${data.playabilityStatus?.reason || ""}`.trim());
+          }
           if (data.videoDetails && data.videoDetails.title) {
             videoTitle = data.videoDetails.title;
           }
@@ -216,12 +227,15 @@ export default {
         }
       } catch (e) {
         // Continue to next client profile
+        errors.push(`round ${round} ${client.clientName}: ${e.message}`);
       }
+    }
     }
 
     return new Response(JSON.stringify({
       success: false,
-      message: "Could not extract video audio stream via Cloudflare Edge. Falling back to local server engine."
+      message: "Could not extract video audio stream via Cloudflare Edge. Falling back to local server engine.",
+      ...(debug ? { colo: request.cf?.colo || null, errors } : {})
     }), {
       status: 404,
       headers: {
