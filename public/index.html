@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube to WAV</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#16181d; --muted:#5f6673; --line:#dfe2e7; --accent:#2f6fed; --bad:#c62828; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111317; --card:#1a1d23; --text:#eceef2; --muted:#9aa1ad; --line:#2c3039; --accent:#6b9bff; --bad:#ff6b6b; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:640px; margin:48px auto; padding:0 16px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  p.sub { margin:0 0 24px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=text] { flex:1 1 280px; padding:12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+  select, button, a.btn { padding:12px 16px; border-radius:8px; border:1px solid var(--line); background:transparent; color:inherit; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.primary, a.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:14px; }
+  #info { display:none; gap:16px; margin-top:20px; }
+  #info img { width:160px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:var(--line); }
+  #info h2 { font-size:18px; margin:0 0 4px; }
+  #info .meta { color:var(--muted); font-size:14px; }
+  progress { width:100%; height:10px; margin-top:16px; display:none; }
+  #status { margin-top:12px; min-height:24px; }
+  #status.bad { color:var(--bad); }
+  #result { display:none; margin-top:16px; }
+  #result audio { width:100%; margin-bottom:12px; }
+  details { margin-top:12px; font-size:13px; color:var(--muted); }
+  footer { margin-top:24px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube to WAV</h1>
+  <p class="sub">Paste a YouTube link and get an uncompressed WAV file.</p>
+
+  <div class="card">
+    <form id="form">
+      <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
+      <button id="go" class="primary" type="submit">Convert</button>
+    </form>
+    <div class="row">
+      <label>Sample rate
+        <select id="rate">
+          <option value="48000" selected>48 kHz</option>
+          <option value="44100">44.1 kHz</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="info">
+      <img id="thumb" alt="">
+      <div>
+        <h2 id="title"></h2>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+
+    <progress id="bar" max="1" value="0"></progress>
+    <div id="status" role="status"></div>
+    <details id="errors" hidden><summary>Details</summary><pre id="errtext" style="white-space:pre-wrap"></pre></details>
+
+    <div id="result">
+      <audio id="player" controls></audio>
+      <a id="save" class="btn primary" download>Download WAV</a>
+      <a id="orig" class="btn" style="margin-left:8px">Original file</a>
+    </div>
+  </div>
+
+  <footer>Conversion happens in your browser. Long videos need a lot of memory (about 11 MB per minute of stereo audio).</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const CHUNK = 8 * 1024 * 1024;
+let lastObjectUrl = null;
+
+function setStatus(text, bad = false) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
+function fmtTime(s) { if (!s) return ''; const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, '0')}`; }
+function fmtMB(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+
+async function download(url, total) {
+  const bar = $('bar');
+  bar.style.display = 'block'; bar.removeAttribute('value');
+
+  // Known size: fetch in 8 MB pieces (avoids YouTube throttling long requests).
+  if (total) {
+    const out = new Uint8Array(total);
+    let done = 0;
+    while (done < total) {
+      const end = Math.min(done + CHUNK, total) - 1;
+      let res, tries = 0;
+      while (true) {
+        res = await fetch(url, { headers: { Range: `bytes=${done}-${end}` } });
+        if (res.ok) break;
+        if (++tries >= 3) throw new Error(`Download failed (HTTP ${res.status}).`);
+        await new Promise((r) => setTimeout(r, 800 * tries));
+      }
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (res.status === 200 && done === 0 && buf.length >= total) return buf.buffer; // server ignored Range
+      out.set(buf, done);
+      done += buf.length;
+      bar.value = done / total;
+      setStatus(`Downloading… ${fmtMB(done)} / ${fmtMB(total)}`);
+      if (!buf.length) throw new Error('Download stalled.');
+    }
+    return out.buffer;
+  }
+
+  // Unknown size: stream it.
+  const res = await fetch(url);
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    try { msg = (await res.json()).error || msg; } catch {}
+    throw new Error(`Download failed: ${msg}`);
+  }
+  const len = Number(res.headers.get('Content-Length')) || 0;
+  const reader = res.body.getReader();
+  const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    if (len) bar.value = got / len;
+    setStatus(`Downloading… ${fmtMB(got)}${len ? ' / ' + fmtMB(len) : ''}`);
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out.buffer;
+}
+
+function encodeWav(audio) {
+  const ch = audio.numberOfChannels, sr = audio.sampleRate, len = audio.length;
+  const dataSize = len * ch * 2;
+  const buf = new ArrayBuffer(44 + dataSize);
+  const v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + dataSize, true); str(8, 'WAVE');
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, dataSize, true);
+  const pcm = new Int16Array(buf, 44);
+  const chans = Array.from({ length: ch }, (_, c) => audio.getChannelData(c));
+  for (let i = 0, o = 0; i < len; i++) {
+    for (let c = 0; c < ch; c++, o++) {
+      const s = Math.max(-1, Math.min(1, chans[c][i]));
+      pcm[o] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function safeName(t) { return (t || 'youtube_audio').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'youtube_audio'; }
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const go = $('go');
+  go.disabled = true;
+  $('result').style.display = 'none';
+  $('errors').hidden = true;
+  $('bar').style.display = 'none';
+  if (lastObjectUrl) { URL.revokeObjectURL(lastObjectUrl); lastObjectUrl = null; }
+
+  try {
+    setStatus('Finding the audio…');
+    const res = await fetch(`/api/resolve?url=${encodeURIComponent($('url').value)}`);
+    const info = await res.json();
+    if (!info.success) {
+      if (info.details?.length) { $('errtext').textContent = info.details.join('\n'); $('errors').hidden = false; }
+      throw new Error(info.error || 'Could not find audio for this video.');
+    }
+
+    $('thumb').src = info.thumbnail;
+    $('title').textContent = info.title;
+    $('meta').textContent = [info.author, fmtTime(info.duration), `${info.ext.toUpperCase()} via ${info.source}`].filter(Boolean).join(' · ');
+    $('info').style.display = 'flex';
+    $('orig').href = info.stream_url + '&dl=1';
+    $('orig').textContent = `Original (.${info.ext})`;
+
+    const data = await download(info.stream_url, info.contentLength);
+
+    let wav;
+    if (info.isWav) {
+      wav = new Blob([data], { type: 'audio/wav' });
+    } else {
+      setStatus('Converting to WAV…');
+      const rate = Number($('rate').value);
+      const ctx = new OfflineAudioContext(2, 1, rate);
+      let audio;
+      try { audio = await ctx.decodeAudioData(data); }
+      catch { throw new Error(`Your browser can't decode ${info.ext.toUpperCase()} audio. Try Chrome or Firefox, or download the original file.`); }
+      wav = encodeWav(audio);
+    }
+
+    lastObjectUrl = URL.createObjectURL(wav);
+    $('player').src = lastObjectUrl;
+    $('save').href = lastObjectUrl;
+    $('save').download = `${safeName(info.title)}.wav`;
+    $('result').style.display = 'block';
+    $('bar').value = 1;
+    setStatus(`Done · ${fmtMB(wav.size)}`);
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    go.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
