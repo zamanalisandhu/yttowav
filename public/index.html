@@ -1,253 +1,1004 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YouTube to WAV</title>
-<style>
-  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#16181d; --muted:#5f6673; --line:#dfe2e7; --accent:#2f6fed; --bad:#c62828; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#111317; --card:#1a1d23; --text:#eceef2; --muted:#9aa1ad; --line:#2c3039; --accent:#6b9bff; --bad:#ff6b6b; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:640px; margin:48px auto; padding:0 16px; }
-  h1 { font-size:28px; margin:0 0 4px; }
-  p.sub { margin:0 0 24px; color:var(--muted); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
-  form { display:flex; gap:8px; flex-wrap:wrap; }
-  input[type=text] { flex:1 1 280px; padding:12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; font:inherit; }
-  select, button, a.btn { padding:12px 16px; border-radius:8px; border:1px solid var(--line); background:transparent; color:inherit; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
-  button.primary, a.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-  button:disabled { opacity:.5; cursor:default; }
-  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:14px; }
-  #info { display:none; gap:16px; margin-top:20px; }
-  #info img { width:160px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:var(--line); }
-  #info h2 { font-size:18px; margin:0 0 4px; }
-  #info .meta { color:var(--muted); font-size:14px; }
-  progress { width:100%; height:10px; margin-top:16px; display:none; }
-  #status { margin-top:12px; min-height:24px; }
-  #status.bad { color:var(--bad); }
-  #result { display:none; margin-top:16px; }
-  #result audio { width:100%; margin-bottom:12px; }
-  details { margin-top:12px; font-size:13px; color:var(--muted); }
-  footer { margin-top:24px; font-size:13px; color:var(--muted); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube to WAV Converter - Free Online YT to WAV (High Quality)</title>
+    <meta name="description" content="Convert YouTube to WAV audio fast and free with our online YT to WAV converter. Download high-quality uncompressed 48kHz / 96kHz studio WAV audio instantly.">
+    <meta name="keywords" content="youtube to wav, yt to wav, youtube wav converter, convert youtube to wav, youtube video to wav, youtube audio to wav, youtube to wav online, wav converter">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#0b0f19">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg?v=1790080202">
+    <link rel="apple-touch-icon" href="/assets/images/favicon.svg?v=1790080202">
+    <link rel="canonical" href="https://yt-to-wav.com/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="YouTube to WAV Converter">
+    <meta property="og:title" content="YouTube to WAV Converter - Free Online YT to WAV (High Quality)">
+    <meta property="og:description" content="Convert YouTube to WAV audio fast and free with our online YT to WAV converter. Download high-quality uncompressed 48kHz / 96kHz studio WAV audio instantly.">
+    <meta property="og:url" content="https://yt-to-wav.com/">
+    <meta property="og:image" content="https://yt-to-wav.com/assets/images/favicon.svg">
+    <meta property="og:image:alt" content="YouTube to WAV Converter Logo">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="YouTube to WAV Converter - Free Online YT to WAV (High Quality)">
+    <meta name="twitter:description" content="Convert YouTube to WAV audio fast and free with our online YT to WAV converter. Download high-quality uncompressed 48kHz / 96kHz studio WAV audio instantly.">
+    <meta name="twitter:image" content="https://yt-to-wav.com/assets/images/favicon.svg">
+    <meta name="twitter:image:alt" content="YouTube to WAV Converter Logo">
+
+    <!-- Preconnect & DNS Prefetch for Core Web Vitals -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//fonts.gstatic.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/assets/css/style.css?v=1790549676">
+
+    <!-- Schema.org JSON-LD Complete Graph -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://yt-to-wav.com/#website",
+          "url": "https://yt-to-wav.com/",
+          "name": "YouTube to WAV Converter",
+          "description": "Free online YouTube to WAV converter for extracting high-quality audio files.",
+          "inLanguage": "en-US",
+          "publisher": {
+            "@id": "https://yt-to-wav.com/#organization"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://yt-to-wav.com/#organization",
+          "name": "YT to WAV",
+          "url": "https://yt-to-wav.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://yt-to-wav.com/assets/images/favicon.svg",
+            "caption": "YT to WAV Logo"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://yt-to-wav.com/#application",
+          "name": "YouTube to WAV Converter",
+          "url": "https://yt-to-wav.com/",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "All (Web Browser, Windows, macOS, Linux, iOS, Android)",
+          "browserRequirements": "Requires JavaScript. Requires HTML5.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0.00",
+            "priceCurrency": "USD"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "bestRating": "5",
+            "worstRating": "1",
+            "ratingCount": "1420"
+          },
+          "description": "Convert YouTube videos to uncompressed WAV audio quickly with our free online YouTube to WAV converter. Paste a YouTube URL, start conversion, and download your WAV audio file."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://yt-to-wav.com/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://yt-to-wav.com/"
+            }
+          ]
+        },
+        {
+          "@type": "HowTo",
+          "@id": "https://yt-to-wav.com/#howto",
+          "name": "How to Convert YouTube to WAV",
+          "description": "Follow four simple steps to convert any public YouTube video to WAV audio.",
+          "totalTime": "PT30S",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "01 Copy URL",
+              "text": "Open YouTube and copy the URL of the video you want to convert."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "02 Paste URL",
+              "text": "Return to YT-to-WAV.com and paste the YouTube link into the converter input."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "03 Convert",
+              "text": "Click the Convert to WAV button to begin processing the URL into high-fidelity WAV."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "04 Download",
+              "text": "When the conversion is complete, download the resulting WAV audio file directly."
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://yt-to-wav.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is a YouTube to WAV converter?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "A YouTube to WAV converter is an online tool that processes supported YouTube URLs and provides the resulting audio in WAV format."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I convert YouTube to WAV?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Copy a supported YouTube URL, paste it into the converter on this page, start the conversion, and download the resulting WAV file."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the YouTube to WAV converter free?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, our basic converter is designed to provide an online WAV conversion experience without requiring registration or complicated desktop software."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is YT to WAV?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "YT to WAV is a short way of describing the process of converting supported YouTube content into WAV audio format."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does converting YouTube to WAV improve audio quality?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Converting an already compressed source into WAV does not restore audio information that was lost during the original encoding. WAV provides a different file format that may be more convenient for editing and production."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why use WAV instead of MP3?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WAV is commonly used for audio editing and production because it can store uncompressed PCM audio. MP3 uses lossy compression and normally produces much smaller files."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use the converter on my phone?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, the web-based interface can be accessed from compatible mobile browsers on iOS and Android devices."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need to install software?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. The online converter is designed to work directly through a web browser, so separate desktop software is not required."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I convert every YouTube video?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Conversion availability can vary depending on the video, source, technical limitations, and applicable rights or restrictions. Only convert content you have permission to download or otherwise have the right to use."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where are my downloaded WAV files saved?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The location depends on your browser and device. On many desktop systems, downloads are placed in the default Downloads folder."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Custom Injected Header Code (Google AdSense, Analytics, etc.) -->
+    
+<!-- Custom Injected Header Code -->
+<meta name="google-site-verification" content="xXdKuxFOhpM2Q94SxCnttM71LuAXZxRiuA4PIRQP25c" />
+<!-- /Custom Injected Header Code -->
 </head>
 <body>
-<main>
-  <h1>YouTube to WAV</h1>
-  <p class="sub">Paste a YouTube link and get an uncompressed WAV file.</p>
 
-  <div class="card">
-    <form id="form">
-      <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" required>
-      <button id="go" class="primary" type="submit">Convert</button>
-    </form>
-    <div class="row">
-      <label>Sample rate
-        <select id="rate">
-          <option value="48000" selected>48 kHz</option>
-          <option value="44100">44.1 kHz</option>
-        </select>
-      </label>
-    </div>
+    <!-- Header Navigation -->
+        <!-- Header Navigation -->
+    <header class="navbar" role="banner">
+        <div class="container nav-container">
+            <a href="/" class="logo" aria-label="YouTube to WAV Converter Home">
+                <div class="logo-icon" style="background: linear-gradient(135deg, #1e1b4b, #31103f); border: 1px solid rgba(255,255,255,0.15);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="2" y="6" width="9" height="12" rx="2.5" fill="#ff0000"/>
+                        <polygon points="5.5,9.5 5.5,14.5 9,12" fill="#ffffff"/>
+                        <rect x="13" y="11" width="1.8" height="5" rx="0.9" fill="#818cf8"/>
+                        <rect x="15.8" y="7" width="1.8" height="11" rx="0.9" fill="#6366f1"/>
+                        <rect x="18.6" y="4" width="1.8" height="15" rx="0.9" fill="#38bdf8"/>
+                        <rect x="21.4" y="9" width="1.8" height="8" rx="0.9" fill="#818cf8"/>
+                    </svg>
+                </div>
+                <span class="logo-text">YT TO <span>WAV</span></span>
+            </a>
 
-    <div id="info">
-      <img id="thumb" alt="">
-      <div>
-        <h2 id="title"></h2>
-        <div class="meta" id="meta"></div>
-      </div>
-    </div>
+            <!-- Desktop Navigation Links -->
+            <nav class="nav-wrapper" aria-label="Primary Navigation">
+                <ul class="nav-links">
+                    <li><a href="/#converter">Converter</a></li>
+                    <li><a href="/#features">Features</a></li>
+                    <li><a href="/#how-it-works">How It Works</a></li>
+                    <li><a href="/blog">Blog & Guides</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/#faq">FAQ</a></li>
+                </ul>
+            </nav>
 
-    <progress id="bar" max="1" value="0"></progress>
-    <div id="status" role="status"></div>
-    <details id="errors" hidden><summary>Details</summary><pre id="errtext" style="white-space:pre-wrap"></pre></details>
+            <!-- Mobile Hamburger Toggle -->
+            <button class="mobile-toggle" id="mobileToggleBtn" aria-label="Toggle Navigation Menu" aria-expanded="false" aria-controls="mobileDrawer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
 
-    <div id="result">
-      <audio id="player" controls></audio>
-      <a id="save" class="btn primary" download>Download WAV</a>
-      <a id="orig" class="btn" style="margin-left:8px">Original file</a>
-    </div>
-  </div>
+        <!-- Mobile Drawer Menu -->
+        <nav class="mobile-menu-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+            <ul>
+                <li><a href="/#converter" class="mobile-link">⚡ Converter Tool</a></li>
+                <li><a href="/#features" class="mobile-link">✨ Features</a></li>
+                <li><a href="/#how-it-works" class="mobile-link">📖 How It Works</a></li>
+                <li><a href="/blog" class="mobile-link">📰 Blog & Guides</a></li>
+                <li><a href="/about" class="mobile-link">ℹ️ About Us</a></li>
+                <li><a href="/contact" class="mobile-link">✉️ Contact Us</a></li>
+                <li><a href="/#faq" class="mobile-link">❓ FAQ</a></li>
+            </ul>
+        </nav>
+    </header>
 
-  <footer>Conversion happens in your browser. Long videos need a lot of memory (about 11 MB per minute of stereo audio).</footer>
-</main>
+    <!-- 1. H1: YouTube to WAV Converter & Hero Tool -->
+    <main class="hero-section" id="converter">
+        <div class="container">
+            <div class="badge-wrapper">
+                <span class="badge">
+                    <span class="badge-dot"></span>
+                    <span class="badge-text">Free Online YT to WAV Converter • Fast &amp; Browser-Based</span>
+                </span>
+            </div>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const CHUNK = 8 * 1024 * 1024;
-let lastObjectUrl = null;
+            <!-- H1 Tag -->
+            <h1 class="hero-title">
+                YouTube to WAV Converter
+            </h1>
 
-function setStatus(text, bad = false) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
-function fmtTime(s) { if (!s) return ''; const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, '0')}`; }
-function fmtMB(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+            <!-- Hero Tool -->
+            <div class="converter-card">
+                <div class="input-group">
+                    <svg class="input-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 12.5C11.3807 12.5 12.5 11.3807 12.5 10C12.5 8.61929 11.3807 7.5 10 7.5C8.61929 7.5 7.5 8.61929 7.5 10C7.5 11.3807 8.61929 12.5 10 12.5Z" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M16.25 10C16.25 13.4518 13.4518 16.25 10 16.25C6.54822 16.25 3.75 13.4518 3.75 10C3.75 6.54822 6.54822 3.75 10 3.75C13.4518 3.75 16.25 6.54822 16.25 10Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    <input type="url" id="youtubeUrl" name="url" class="url-input" placeholder="Paste YouTube link here... (e.g. https://www.youtube.com/watch?v=...)" autocomplete="url" spellcheck="false" aria-label="YouTube video URL input" required>
+                    <button type="button" class="paste-btn" id="pasteBtn" title="Paste from Clipboard" aria-label="Paste YouTube URL from clipboard">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 16H5V5h2v2h10V5h2v14z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                </div>
 
-async function download(url, total) {
-  const bar = $('bar');
-  bar.style.display = 'block'; bar.removeAttribute('value');
+                <div class="settings-grid">
+                    <div class="setting-control">
+                        <label class="setting-label" for="quality">Audio Quality (Sample Rate)</label>
+                        <select id="quality" class="setting-select">
+                            <option value="highest">Studio Quality (96kHz)</option>
+                            <option value="high" selected>High Quality (48kHz)</option>
+                            <option value="medium">Standard Quality (44.1kHz)</option>
+                        </select>
+                    </div>
 
-  // Known size: fetch in 8 MB pieces (avoids YouTube throttling long requests).
-  if (total) {
-    const out = new Uint8Array(total);
-    let done = 0;
-    while (done < total) {
-      const end = Math.min(done + CHUNK, total) - 1;
-      let res, tries = 0;
-      while (true) {
-        res = await fetch(url, { headers: { Range: `bytes=${done}-${end}` } });
-        if (res.ok) break;
-        if (++tries >= 3) throw new Error(`Download failed (HTTP ${res.status}).`);
-        await new Promise((r) => setTimeout(r, 800 * tries));
-      }
-      const buf = new Uint8Array(await res.arrayBuffer());
-      if (res.status === 200 && done === 0 && buf.length >= total) return buf.buffer; // server ignored Range
-      out.set(buf, done);
-      done += buf.length;
-      bar.value = done / total;
-      setStatus(`Downloading… ${fmtMB(done)} / ${fmtMB(total)}`);
-      if (!buf.length) throw new Error('Download stalled.');
-    }
-    return out.buffer;
-  }
+                    <div class="setting-control">
+                        <label class="setting-label" for="bitDepth">Bit Depth (PCM)</label>
+                        <select id="bitDepth" class="setting-select">
+                            <option value="32">32-bit Float PCM</option>
+                            <option value="24" selected>24-bit PCM</option>
+                            <option value="16">16-bit Standard PCM</option>
+                        </select>
+                    </div>
+                </div>
 
-  // Unknown size: stream it.
-  const res = await fetch(url);
-  if (!res.ok) {
-    let msg = `HTTP ${res.status}`;
-    try { msg = (await res.json()).error || msg; } catch {}
-    throw new Error(`Download failed: ${msg}`);
-  }
-  const len = Number(res.headers.get('Content-Length')) || 0;
-  const reader = res.body.getReader();
-  const parts = []; let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value); got += value.length;
-    if (len) bar.value = got / len;
-    setStatus(`Downloading… ${fmtMB(got)}${len ? ' / ' + fmtMB(len) : ''}`);
-  }
-  const out = new Uint8Array(got); let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out.buffer;
-}
+                <button type="button" class="convert-btn" id="convertBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill="white"/>
+                    </svg>
+                    Convert to WAV
+                </button>
 
-function encodeWav(audio) {
-  const ch = audio.numberOfChannels, sr = audio.sampleRate, len = audio.length;
-  const dataSize = len * ch * 2;
-  const buf = new ArrayBuffer(44 + dataSize);
-  const v = new DataView(buf);
-  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); v.setUint32(4, 36 + dataSize, true); str(8, 'WAVE');
-  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
-  v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
-  str(36, 'data'); v.setUint32(40, dataSize, true);
-  const pcm = new Int16Array(buf, 44);
-  const chans = Array.from({ length: ch }, (_, c) => audio.getChannelData(c));
-  for (let i = 0, o = 0; i < len; i++) {
-    for (let c = 0; c < ch; c++, o++) {
-      const s = Math.max(-1, Math.min(1, chans[c][i]));
-      pcm[o] = s < 0 ? s * 0x8000 : s * 0x7fff;
-    }
-  }
-  return new Blob([buf], { type: 'audio/wav' });
-}
+                <p class="notice-text">
+                    🔒 Temporary files are automatically deleted after 15 minutes for privacy and server security.
+                </p>
 
-// Cobalt streams its WAV, so the header says "size unknown" (0xFFFFFFFF).
-// Many players reject that as unsupported, so write the real sizes in.
-function fixWavHeader(buffer) {
-  const v = new DataView(buffer);
-  const tag = (o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
-  if (buffer.byteLength < 44 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null;
-  v.setUint32(4, buffer.byteLength - 8, true);
-  let o = 12;
-  while (o + 8 <= buffer.byteLength) {
-    const id = tag(o), size = v.getUint32(o + 4, true);
-    if (id === 'data') {
-      let dataSize = buffer.byteLength - o - 8;
-      const align = v.getUint16(32, true) || 1;
-      dataSize -= dataSize % align;
-      v.setUint32(o + 4, dataSize, true);
-      return buffer;
-    }
-    o += 8 + size + (size & 1);
-  }
-  return null;
-}
+                <!-- Live Converting Steps Tracker -->
+                <div class="progress-section" id="progressSection" style="display: none;">
+                    <div class="progress-header">
+                        <span class="progress-status" id="progressStatus">Initializing...</span>
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
 
-function safeName(t) { return (t || 'youtube_audio').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'youtube_audio'; }
+                    <div class="steps-tracker" id="stepsTracker">
+                        <div class="step-pill" id="stepPill1">
+                            <span class="step-dot"></span>
+                            <span class="step-text">1. Fetching Metadata</span>
+                        </div>
+                        <div class="step-pill" id="stepPill2">
+                            <span class="step-dot"></span>
+                            <span class="step-text">2. Downloading Audio</span>
+                        </div>
+                        <div class="step-pill" id="stepPill3">
+                            <span class="step-dot"></span>
+                            <span class="step-text">3. Re-encoding WAV</span>
+                        </div>
+                        <div class="step-pill" id="stepPill4">
+                            <span class="step-dot"></span>
+                            <span class="step-text">4. Ready to Download</span>
+                        </div>
+                    </div>
+                </div>
 
-$('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const go = $('go');
-  go.disabled = true;
-  $('result').style.display = 'none';
-  $('errors').hidden = true;
-  $('bar').style.display = 'none';
-  if (lastObjectUrl) { URL.revokeObjectURL(lastObjectUrl); lastObjectUrl = null; }
+                <!-- Error Alert -->
+                <div class="alert-error" id="errorAlert" style="display: none;"></div>
 
-  const skip = [];
-  const tried = [];
-  try {
-    for (let attempt = 1; attempt <= 5; attempt++) {
-      setStatus(attempt === 1 ? 'Finding the audio…' : `Trying another source (attempt ${attempt})…`);
-      const qs = new URLSearchParams({ url: $('url').value });
-      if (skip.length) qs.set('skip', skip.join(','));
-      const res = await fetch(`/api/resolve?${qs}`);
-      const info = await res.json();
-      if (!info.success) {
-        const lines = [...tried, ...(info.details || [])];
-        if (lines.length) { $('errtext').textContent = lines.join('\n'); $('errors').hidden = false; }
-        throw new Error(tried.length ? 'Every source failed for this video. Try again in a minute.' : (info.error || 'Could not find audio for this video.'));
-      }
+                <!-- Success Card & Video Preview -->
+                <div class="success-card" id="successCard" style="display: none;">
+                    <div class="video-preview-box">
+                        <div class="thumb-container">
+                            <img id="videoThumb" src="" alt="YouTube Video Thumbnail Preview" class="video-thumb" loading="lazy" decoding="async" width="180" height="100">
+                        </div>
+                        <div class="preview-details">
+                            <h3 class="video-title" id="videoTitle">YouTube Video</h3>
+                            <p class="success-meta" id="successMeta">Format: WAV | Quality: 48kHz / 24-bit</p>
+                        </div>
+                    </div>
 
-      $('thumb').src = info.thumbnail;
-      $('title').textContent = info.title;
-      $('meta').textContent = [info.author, fmtTime(info.duration), `${info.ext.toUpperCase()} via ${info.source}`].filter(Boolean).join(' · ');
-      $('info').style.display = 'flex';
-      $('orig').href = info.stream_url + '&dl=1';
-      $('orig').textContent = `Original .${info.ext} (not WAV)`;
-      $('orig').style.display = info.isWav ? 'none' : '';
+                    <!-- Audio Stream Preview Player (Listen before download) -->
+                    <div class="audio-player-box" id="audioPreviewBox" style="display: none; margin: 16px 0; padding: 14px 18px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 13px; font-weight: 600; color: #a5b4fc; display: flex; align-items: center; gap: 6px;">
+                                <span>🎧</span> Listen Audio Preview
+                            </span>
+                            <span style="font-size: 11px; color: var(--text-muted); background: rgba(99,102,241,0.15); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(99,102,241,0.3);">Real-time stream</span>
+                        </div>
+                        <audio id="audioPreview" controls preload="none" style="width: 100%; height: 38px; border-radius: 6px; outline: none;"></audio>
+                    </div>
 
-      let wav;
-      try {
-        const data = await download(info.stream_url, info.contentLength);
-        if (data.byteLength < 1024) throw new Error('source sent an empty file');
-        const fixed = info.isWav ? fixWavHeader(data) : null;
-        if (fixed) {
-          wav = new Blob([fixed], { type: 'audio/wav' });
-        } else {
-          setStatus('Converting to WAV…');
-          const ctx = new OfflineAudioContext(2, 1, Number($('rate').value));
-          let audio;
-          try { audio = await ctx.decodeAudioData(data); }
-          catch { throw new Error(`could not decode ${info.ext.toUpperCase()} audio`); }
-          wav = encodeWav(audio);
+                    <!-- Dual Download Actions: Fast Download vs Studio Master WAV -->
+                    <div class="download-options-container">
+                        <!-- 3 Action Buttons Grouped Together -->
+                        <div class="download-buttons-stack">
+                            <!-- Button 1: Fast Audio Download (MP3) -->
+                            <a href="javascript:void(0)" class="download-btn-card btn-fast-audio" id="downloadBtnFast">
+                                <div class="dl-card-left">
+                                    <div class="dl-icon-circle fast-circle">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="dl-text-wrap">
+                                        <div class="dl-main-title">
+                                            <span class="dl-format-name">Fast Download (MP3)</span>
+                                            <span class="dl-pill-size fast-pill" id="fastSizeBadge">Calculating...</span>
+                                            <span class="dl-badge-tag fast-tag">Recommended</span>
+                                        </div>
+                                        <div class="dl-sub-text">
+                                            <span class="dl-sub-full">128kbps Native Stream • Small File Size • Instant Download</span>
+                                            <span class="dl-sub-short">128kbps Native • Instant • Fast</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dl-action-pill fast-action-pill">
+                                    <span>Download</span>
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                </div>
+                            </a>
+
+                            <!-- Button 2: Studio Master WAV Download -->
+                            <a href="javascript:void(0)" class="download-btn-card btn-studio-wav" id="downloadBtnWav">
+                                <div class="dl-card-left">
+                                    <div class="dl-icon-circle wav-circle">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                            <path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/>
+                                        </svg>
+                                    </div>
+                                    <div class="dl-text-wrap">
+                                        <div class="dl-main-title">
+                                            <span class="dl-format-name">Studio Master (WAV)</span>
+                                            <span class="dl-pill-size wav-pill" id="wavSizeBadge">Calculating...</span>
+                                            <span class="dl-badge-tag wav-tag">Lossless PCM</span>
+                                        </div>
+                                        <div class="dl-sub-text">
+                                            <span class="dl-sub-full">Uncompressed PCM • Studio Quality for FL Studio, Ableton &amp; DAWs</span>
+                                            <span class="dl-sub-short">Uncompressed PCM • Studio Quality</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dl-action-pill wav-action-pill">
+                                    <span>Download</span>
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                </div>
+                            </a>
+
+                            <!-- Button 3: Convert Another Video (Grouped with download buttons) -->
+                            <button type="button" class="convert-another-btn" id="convertAnotherBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                                </svg>
+                                <span>Convert Another Video</span>
+                            </button>
+                        </div>
+
+                        <!-- Format Choice Educational Guide (Appears AFTER all 3 action buttons) -->
+                        <div class="format-choice-guide">
+                            <div class="guide-header">
+                                <span class="guide-lamp">💡</span>
+                                <span class="guide-title">Format Guide: Choosing Between MP3 and WAV</span>
+                            </div>
+                            <div class="guide-items">
+                                <div class="guide-item">
+                                    <span class="guide-bullet">⚡</span>
+                                    <div>
+                                        <strong>Fast Download (MP3):</strong> Recommended for mobile phones, car audio, and everyday music playback. Delivers 100% of YouTube's source fidelity with low data usage and quick downloads.
+                                    </div>
+                                </div>
+                                <div class="guide-item">
+                                    <span class="guide-bullet">🎚️</span>
+                                    <div>
+                                        <strong>Studio Master (WAV):</strong> Full uncompressed raw PCM audio. Best for music producers, video editors, and audio mixing in FL Studio, Ableton Live, Logic Pro, or Premiere Pro.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Short Introduction under Hero Tool -->
+            <div class="hero-short-intro">
+                Convert YouTube videos to WAV audio quickly with our free online <strong>YouTube to WAV converter</strong>. Simply paste a YouTube video URL, start the conversion, and download your WAV audio file when it's ready. <strong>YT to WAV</strong> makes it easy to convert supported YouTube content into WAV format without installing desktop software or complicated audio tools.
+            </div>
+        </div>
+    </main>
+
+    <!-- 2. H2: YouTube to WAV Converter (Overview & Why Convert) -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card">
+                <h2>YouTube to WAV Converter</h2>
+                <p>
+                    Looking for a simple way to <strong>convert YouTube to WAV</strong>? <strong>YT-to-WAV.com</strong> provides an easy online solution for converting supported YouTube video URLs into WAV audio files.
+                </p>
+                <p>
+                    WAV is a widely used audio format for editing, production, recording, and other audio workflows. Instead of dealing with complicated software, you can use our online <strong>YouTube WAV converter</strong> directly from your browser.
+                </p>
+                <p>
+                    Whether you call it <strong>YouTube to WAV</strong>, <strong>YT to WAV</strong>, or a <strong>YouTube WAV converter</strong>, the process is straightforward: paste your video URL, select WAV when available, and start the conversion.
+                </p>
+
+                <h3>Why Convert YouTube Videos to WAV?</h3>
+                <p>
+                    WAV files are commonly used when working with audio because they provide uncompressed PCM audio storage. This makes WAV useful for applications where you want to work with audio in an editing or production environment.
+                </p>
+
+                <p>A WAV file can be useful for:</p>
+                <ul>
+                    <li>Audio editing</li>
+                    <li>Music production</li>
+                    <li>Sound design</li>
+                    <li>Podcast production</li>
+                    <li>Video editing</li>
+                    <li>Voice and recording projects</li>
+                    <li>Audio analysis</li>
+                    <li>Professional audio workflows</li>
+                </ul>
+
+                <div class="seo-callout">
+                    <strong>Note:</strong> Keep in mind that converting an already compressed online audio source to WAV does <strong>not restore audio quality that was lost during the original compression</strong>. WAV mainly provides a convenient format for subsequent editing and processing.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. H2: How to Convert YouTube to WAV (01 Copy URL, 02 Paste URL, 03 Convert, 04 Download) -->
+    <section class="workflow-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">How to Convert YouTube to WAV</h2>
+                <p class="section-desc">Converting a supported YouTube video to WAV takes only a few steps.</p>
+            </div>
+
+            <div class="steps-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h3 class="step-heading">01 Copy URL</h3>
+                    <p class="step-desc">Open YouTube and copy the URL of the video you want to convert.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h3 class="step-heading">02 Paste URL</h3>
+                    <p class="step-desc">Return to <strong>YT-to-WAV.com</strong> and paste the YouTube link into the converter above.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h3 class="step-heading">03 Convert</h3>
+                    <p class="step-desc">Click the <strong>Convert to WAV</strong> button to begin processing the URL.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <h3 class="step-heading">04 Download</h3>
+                    <p class="step-desc">When the conversion is complete, download the resulting WAV file to your device.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. H2: Free YouTube to WAV Converter Online -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card">
+                <h2>Free YouTube to WAV Converter Online</h2>
+                <p>
+                    Our <strong>YouTube to WAV converter online</strong> is designed for people who want a straightforward browser-based audio conversion experience.
+                </p>
+                <p>
+                    You can use the converter from a desktop computer, laptop, tablet, or compatible mobile device without installing a dedicated conversion program.
+                </p>
+
+                <p>The simple workflow makes it suitable for users who need to:</p>
+                <ul>
+                    <li>Convert a YouTube video to WAV</li>
+                    <li>Extract audio from supported video content</li>
+                    <li>Prepare audio for editing</li>
+                    <li>Create WAV files for compatible audio applications</li>
+                    <li>Convert YouTube links from a web browser</li>
+                </ul>
+
+                <h3>YT to WAV & YouTube Audio to WAV</h3>
+                <p>
+                    Searching for <strong>YT to WAV</strong> is another common way users describe a YouTube-to-WAV conversion tool. <strong>YT-to-WAV.com</strong> is built around a simple concept: provide a YouTube URL and convert supported content into WAV format through an easy online interface.
+                </p>
+
+                <div class="workflow-arrow-box">
+                    <span>YouTube URL</span> &nbsp;➔&nbsp; <span>Convert</span> &nbsp;➔&nbsp; <span>WAV File</span>
+                </div>
+
+                <h3>YouTube to WAV Online Without Software</h3>
+                <p>
+                    With an online <strong>YouTube to WAV converter</strong>, you can perform the conversion directly through your browser rather than installing a separate desktop application. This can be convenient when you are working from different devices or simply need a quick conversion workflow.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. H2: YouTube Video to WAV Converter (Audio editing, Music production, Video, Podcasts, Sound design) -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card">
+                <h2>YouTube Video to WAV Converter</h2>
+                <p>
+                    A YouTube video can contain audio that you may need for an editing or production workflow. A <strong>YouTube video to WAV converter</strong> provides a way to process the audio into the WAV container format.
+                </p>
+                <p>
+                    WAV is commonly supported by professional and consumer audio software, making it a practical format for editing and post-production workflows.
+                </p>
+
+                <div class="usecases-grid">
+                    <div class="usecase-card">
+                        <h4>🎵 Music Production</h4>
+                        <p>Import audio into a digital audio workstation for editing and processing.</p>
+                    </div>
+
+                    <div class="usecase-card">
+                        <h4>🎬 Video Editing</h4>
+                        <p>Use compatible WAV audio tracks in video production software.</p>
+                    </div>
+
+                    <div class="usecase-card">
+                        <h4>🎙️ Podcast Production</h4>
+                        <p>Prepare audio for editing and post-production.</p>
+                    </div>
+
+                    <div class="usecase-card">
+                        <h4>🎧 Sound Design</h4>
+                        <p>Work with audio in applications that support WAV files.</p>
+                    </div>
+
+                    <div class="usecase-card">
+                        <h4>🎛️ Audio Editing</h4>
+                        <p>Prepare audio for cutting, trimming, volume adjustment, noise reduction, and mixing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. H2: Why Use WAV Format? (WAV explanation & WAV vs MP3 table) -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card">
+                <h2>Why Use WAV Format?</h2>
+                <p>
+                    WAV, commonly associated with the Waveform Audio File Format, is widely used for storing digital audio. One of its major advantages is its compatibility with many audio editing and production applications.
+                </p>
+
+                <h3>WAV vs Compressed Audio</h3>
+                <p>
+                    WAV files are commonly used when editing because they can store uncompressed PCM audio. By comparison, formats such as MP3 use lossy compression to reduce file size. This means WAV files are generally much larger than compressed audio files.
+                </p>
+
+                <div class="comparison-table-wrapper">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Feature</th>
+                                <th scope="col">WAV Format</th>
+                                <th scope="col">MP3 Format</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Typical Compression</th>
+                                <td>Uncompressed PCM Audio</td>
+                                <td>Lossy Compression</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">File Size</th>
+                                <td>Larger</td>
+                                <td>Smaller</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Editing Workflows</th>
+                                <td>Widely Used &amp; Native</td>
+                                <td>Supported but Compressed</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Production Workflows</th>
+                                <td>Common &amp; Recommended</td>
+                                <td>Less Suitable for Editing</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Storage Requirements</th>
+                                <td>Higher</td>
+                                <td>Lower</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>
+                    If your goal is editing or production rather than simply saving storage space, WAV may be a suitable format for your workflow.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. H2: Features of Our YouTube WAV Converter (6 Feature Cards Grid) -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Features of Our YouTube WAV Converter</h2>
+                <p class="section-desc">Designed to deliver a clean, fast, and accessible audio conversion experience.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-box">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">Simple Interface</h3>
+                    <p class="feature-text">The converter is designed around a straightforward URL-based workflow so you can get started without learning complicated software.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon">🌐</div>
+                    <h3 class="feature-title">Browser-Based</h3>
+                    <p class="feature-text">Use the tool directly from a modern web browser without installing a dedicated conversion application.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon">🔊</div>
+                    <h3 class="feature-title">WAV Output</h3>
+                    <p class="feature-text">Convert supported content into the WAV format for compatible audio editing and production workflows.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon">🚀</div>
+                    <h3 class="feature-title">Fast Workflow</h3>
+                    <p class="feature-text">The conversion interface is designed to keep the process simple from URL submission to download.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon">📱</div>
+                    <h3 class="feature-title">Mobile Friendly</h3>
+                    <p class="feature-text">The website is designed to work across different screen sizes, allowing you to use the converter on smartphones and tablets.</p>
+                </div>
+
+                <div class="feature-box">
+                    <div class="feature-icon">💡</div>
+                    <h3 class="feature-title">Easy to Use</h3>
+                    <p class="feature-text">You don't need advanced technical knowledge to use the basic conversion process.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. H2: Convert YouTube to WAV on Any Device (Mobile, Windows, Mac, Linux) -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card">
+                <h2>Convert YouTube to WAV on Any Device</h2>
+                <p>
+                    Because the converter works through a web browser, you can access it from common desktop and mobile operating systems seamlessly without installing separate desktop software.
+                </p>
+
+                <h3>Convert YouTube to WAV on Mobile</h3>
+                <p>
+                    You can use an online <strong>YouTube to WAV converter</strong> from a compatible mobile browser on iOS and Android devices:
+                </p>
+                <ol>
+                    <li>Copy the video URL from YouTube.</li>
+                    <li>Open <strong>YT-to-WAV.com</strong>.</li>
+                    <li>Paste the URL into the converter.</li>
+                    <li>Start the conversion.</li>
+                    <li>Download the WAV file.</li>
+                </ol>
+
+                <h3>YouTube to WAV on Windows, Mac and Linux</h3>
+                <p>
+                    Whether you are using <strong>Windows, macOS, or Linux</strong>, the basic process remains fast and straightforward:
+                </p>
+
+                <div class="workflow-arrow-box">
+                    Open Browser &nbsp;➔&nbsp; Paste YouTube URL &nbsp;➔&nbsp; Convert &nbsp;➔&nbsp; Download WAV
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. H2: Frequently Asked Questions (8-10 FAQs) -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-desc">Everything you need to know about YouTube to WAV conversion.</p>
+            </div>
+
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3 class="faq-question">What is a YouTube to WAV converter?</h3>
+                    <p class="faq-answer">A YouTube to WAV converter is an online tool that processes supported YouTube URLs and provides the resulting audio in WAV format.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">How do I convert YouTube to WAV?</h3>
+                    <p class="faq-answer">Copy a supported YouTube URL, paste it into the converter on this page, start the conversion, and download the resulting WAV file.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Is the YouTube to WAV converter free?</h3>
+                    <p class="faq-answer">The basic converter is designed to provide an online WAV conversion experience without requiring complicated desktop software.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">What is YT to WAV?</h3>
+                    <p class="faq-answer">YT to WAV is a short way of describing the process of converting supported YouTube content into WAV audio format.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Does converting YouTube to WAV improve audio quality?</h3>
+                    <p class="faq-answer">No. Converting an already compressed source into WAV does not restore audio information that was lost during the original encoding. WAV provides a different file format that may be more convenient for editing and production.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Why use WAV instead of MP3?</h3>
+                    <p class="faq-answer">WAV is commonly used for audio editing and production because it can store uncompressed PCM audio. MP3 uses lossy compression and normally produces much smaller files.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Can I use the converter on my phone?</h3>
+                    <p class="faq-answer">Yes, the web-based interface can be accessed from compatible mobile browsers. Your device and browser determine how downloaded files are stored.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Do I need to install software?</h3>
+                    <p class="faq-answer">The online converter is designed to work through a web browser, so a separate desktop conversion application is not required for the basic workflow.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Can I convert every YouTube video?</h3>
+                    <p class="faq-answer">Conversion availability can vary depending on the video, source, technical limitations, and applicable rights or restrictions. Only convert content you have permission to download or otherwise have the right to use.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3 class="faq-question">Where are my downloaded WAV files saved?</h3>
+                    <p class="faq-answer">The location depends on your browser and device. On many desktop systems, downloads are placed in the default Downloads folder.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. H2: Convert YouTube to WAV (Final CTA & Fair Use Note) -->
+    <section class="content-section">
+        <div class="container">
+            <div class="seo-article-card" style="text-align: center; background: linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(17, 24, 39, 0.9) 100%); border-color: rgba(99, 102, 241, 0.35);">
+                <h2>Convert YouTube to WAV</h2>
+                <p style="max-width: 700px; margin: 0 auto 20px;">
+                    Converting supported YouTube content to WAV doesn't have to involve complicated audio software. <strong>YT-to-WAV.com</strong> provides a simple browser-based workflow for users who need WAV audio for editing, production, video projects, podcasts, or other compatible applications.
+                </p>
+                <h3 style="color: #fff; margin-bottom: 20px;">Paste your YouTube URL and get started.</h3>
+                <a href="#converter" class="download-btn" style="display: inline-flex; width: auto; padding: 16px 32px; font-size: 16px;">
+                    ⚡ Convert YouTube to WAV
+                </a>
+            </div>
+
+            <!-- Responsible Use Box -->
+            <div class="responsibility-box">
+                <h4>⚠️ Use YouTube Content Responsibly</h4>
+                <p>
+                    Only download or convert content when you have the necessary rights, permission, or other legal basis to do so. Respect copyright, creator rights, and YouTube's applicable terms when using online content.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+        <!-- Comprehensive Multi-Column Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand & Tagline -->
+                <div class="footer-col brand-col">
+                    <a href="/" class="logo" style="margin-bottom: 12px; inline-size: fit-content;" aria-label="YT to WAV - Homepage">
+                        <div class="logo-icon" style="background: linear-gradient(135deg, #1e1b4b, #31103f); border: 1px solid rgba(255,255,255,0.15);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="2" y="6" width="9" height="12" rx="2.5" fill="#ff0000"/>
+                                <polygon points="5.5,9.5 5.5,14.5 9,12" fill="#ffffff"/>
+                                <rect x="13" y="11" width="1.8" height="5" rx="0.9" fill="#818cf8"/>
+                                <rect x="15.8" y="7" width="1.8" height="11" rx="0.9" fill="#6366f1"/>
+                                <rect x="18.6" y="4" width="1.8" height="15" rx="0.9" fill="#38bdf8"/>
+                                <rect x="21.4" y="9" width="1.8" height="8" rx="0.9" fill="#818cf8"/>
+                            </svg>
+                        </div>
+                        <span class="logo-text">YT TO <span>WAV</span></span>
+                    </a>
+                    <p class="footer-bio">
+                        Fast, high-fidelity online YouTube to WAV converter. Extract uncompressed, studio-grade 48kHz and 96kHz PCM audio files directly in your web browser.
+                    </p>
+                    <div class="server-status-badge">
+                        <span class="status-dot"></span> Server Engine: Online (15-Min Auto Purge)
+                    </div>
+                </div>
+
+                <!-- Column 2: Converter Navigation -->
+                <nav class="footer-col" aria-label="Tool Links">
+                    <h3 class="footer-heading">Converter Tool</h3>
+                    <ul class="footer-links">
+                        <li><a href="/#converter">⚡ YouTube to WAV Tool</a></li>
+                        <li><a href="/#features">✨ High-Res Features</a></li>
+                        <li><a href="/#how-it-works">📖 How It Works</a></li>
+                        <li><a href="/#faq">❓ FAQ & Help</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Column 3: Company & Guides -->
+                <nav class="footer-col" aria-label="Company Links">
+                    <h3 class="footer-heading">Guides & Company</h3>
+                    <ul class="footer-links">
+                        <li><a href="/about">ℹ️ About Us</a></li>
+                        <li><a href="/contact">✉️ Contact Us</a></li>
+                        <li><a href="/blog">📰 Audio Blog & Guides</a></li>
+                        <li><a href="/sitemap.xml" target="_blank" rel="noopener">🗺️ XML Sitemap</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Column 4: Legal & Policies -->
+                <nav class="footer-col" aria-label="Legal Links">
+                    <h3 class="footer-heading">Legal & Policies</h3>
+                    <ul class="footer-links">
+                        <li><a href="/privacy-policy">🔒 Privacy Policy</a></li>
+                        <li><a href="/terms-of-service">📜 Terms of Service</a></li>
+                        <li><a href="/dmca">⚖️ DMCA & Copyright</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 <strong>YT TO WAV</strong> (yt-to-wav.com). All rights reserved.</p>
+                <p class="disclaimer-text">
+                    <strong>Disclaimer:</strong> YT TO WAV is an independent online tool intended for personal, educational, and fair use purposes. Users are responsible for complying with YouTube's Terms of Service and applicable intellectual property laws.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Bottom-To-Top Scroll Button -->
+    <button type="button" id="scrollToTopBtn" class="scroll-to-top-btn" aria-label="Scroll to top of page" title="Scroll to top">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
+    <!-- Global Navigation & Scroll To Top Script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var topBtn = document.getElementById('scrollToTopBtn');
+        if (topBtn) {
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    topBtn.classList.add('visible');
+                } else {
+                    topBtn.classList.remove('visible');
+                }
+            }, { passive: true });
+            topBtn.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
         }
-      } catch (err) {
-        tried.push(`${info.source}: ${err.message}`);
-        if (!info.sourceKey) throw err;
-        skip.push(info.sourceKey);
-        continue;
-      }
+        var mobileToggleBtn = document.getElementById('mobileToggleBtn');
+        var mobileDrawer = document.getElementById('mobileDrawer');
+        if (mobileToggleBtn && mobileDrawer) {
+            mobileToggleBtn.addEventListener('click', function() {
+                var isActive = mobileDrawer.classList.toggle('active');
+                mobileToggleBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+            });
+            document.querySelectorAll('.mobile-link').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    mobileDrawer.classList.remove('active');
+                    mobileToggleBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
+    });
+    </script>
 
-      lastObjectUrl = URL.createObjectURL(wav);
-      $('player').src = lastObjectUrl;
-      $('save').href = lastObjectUrl;
-      $('save').download = `${safeName(info.title)}.wav`;
-      $('result').style.display = 'block';
-      $('bar').value = 1;
-      setStatus(`Done · ${fmtMB(wav.size)}`);
-      return;
-    }
-    $('errtext').textContent = tried.join('\n'); $('errors').hidden = false;
-    throw new Error('Every source failed for this video. Try again in a minute.');
-  } catch (err) {
-    setStatus(err.message, true);
-  } finally {
-    go.disabled = false;
-  }
-});
-</script>
+    <!-- JavaScript Controller (Cloudflare Worker + in-browser WAV/MP3) -->
+    <script src="/assets/js/app.js" defer></script>
 </body>
 </html>

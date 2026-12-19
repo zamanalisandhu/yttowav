@@ -1,6 +1,11 @@
-# YouTube → WAV (Cloudflare Worker)
+# YT to WAV (yt-to-wav.com) on Cloudflare Workers
 
-Paste a YouTube link, get a real `.wav` file. Everything runs on Cloudflare Workers (free plan is enough).
+The whole site runs on one Cloudflare Worker: the pages in `public/` (same design as yt-to-wav.com) and the API in `src/worker.js`. No PHP server is needed.
+
+- `public/index.html` + `public/assets/js/app.js`: the converter. The browser downloads the audio through the Worker and writes the file itself: **Studio Master (WAV)** at the chosen sample rate and bit depth (16/24-bit PCM or 32-bit float), and **Fast Download (MP3)** at 128 kbps.
+- `public/about.html`, `contact.html`, `blog.html`, `privacy-policy.html`, `terms-of-service.html`, `dmca.html`: static copies of the live pages (served at `/about`, `/contact`, ...). The blog and admin panel were PHP/SQLite and are not on the Worker; edit these HTML files to change the pages.
+- `public/assets/js/lame.min.js`: MP3 encoder [lamejs](https://github.com/zhuker/lamejs) 1.2.1 (LGPL-3.0), unmodified, loaded only when someone clicks the MP3 button.
+- The old API that yt-to-wav.com's PHP site calls (`/?id=VIDEO_ID`, `/?stream=1&url=...`, `/health`, `?ping`) still works.
 
 ## How it works
 
