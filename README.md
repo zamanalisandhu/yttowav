@@ -22,7 +22,7 @@ Paste a YouTube link, get a real `.wav` file. Everything runs on Cloudflare Work
 1. https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Import a repository**.
 2. GitHub connect karein aur ye repo select karein.
 3. Build settings: *Deploy command* `npx wrangler deploy` (default theek hai). **Save and Deploy**.
-4. Ab har `git push` par khud deploy ho jayega. URL milega: `https://yt-wav.<aap-ka-subdomain>.workers.dev`
+4. Ab har `git push` par khud deploy ho jayega. URL milega: `https://yt-to-wav.<aap-ka-subdomain>.workers.dev`
 
 > Agar Tareeqa A use karein to `.github/workflows/deploy.yml` delete kar dein, warna do dafa deploy hoga.
 
