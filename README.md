@@ -18,7 +18,7 @@ Paste a YouTube link, get a real `.wav` file. Everything runs on Cloudflare Work
 
 ## Cloudflare par deploy kaise karein (Roman Urdu)
 
-### Tareeqa A — Cloudflare Dashboard se (sab se aasan)
+### Tareeqa A — Cloudflare Dashboard se (sab se aasan, is repo par yahi laga hua hai: Worker `yt-to-wav`)
 1. https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Import a repository**.
 2. GitHub connect karein aur ye repo select karein.
 3. Build settings: *Deploy command* `npx wrangler deploy` (default theek hai). **Save and Deploy**.
