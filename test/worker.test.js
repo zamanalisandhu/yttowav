@@ -40,3 +40,17 @@ test('stream proxy refuses other hosts', async () => {
     assert.equal(res.status, 403, u);
   }
 });
+
+test('legacy API used by yt-to-wav.com keeps its contract', async () => {
+  let res = await call('/?ping');
+  assert.equal((await res.json()).status, 'healthy');
+  res = await call('/health');
+  assert.equal((await res.json()).status, 'healthy');
+  res = await call('/?id=bad');
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.success, false);
+  assert.match(body.message, /VIDEO_ID/);
+  res = await call(`/?stream=1&url=${encodeURIComponent('https://evil.example/x')}`);
+  assert.equal(res.status, 403);
+});

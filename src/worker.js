@@ -371,11 +371,87 @@ async function handleStream(request, url, env) {
   return new Response(body, { status: upstream.status, headers: out });
 }
 
+// ------------------------------------------------- legacy API (yt-to-wav.com)
+// The yt-to-wav.com frontend calls GET /?id=VIDEO_ID and expects
+// { success, title, thumbnail_url, audio_url, stream_url } within 4.5 seconds,
+// then falls back to its own convert.php. Keep that contract exactly.
+
+async function handleLegacyResolve(request, url) {
+  let input = url.searchParams.get('id') || url.searchParams.get('v');
+  if (request.method === 'POST') {
+    try {
+      const body = await request.json();
+      input = body?.url || body?.id || input;
+    } catch {}
+  }
+  const videoId = parseVideoId(input);
+  if (!videoId) {
+    return json({ success: false, message: 'Missing or invalid YouTube Video ID parameter (?id=VIDEO_ID)' }, 400);
+  }
+
+  // All client profiles at once: the frontend only waits 4.5 seconds.
+  const attempts = [...LEGACY_CLIENTS, ...CLIENTS].map((client) => tryInnertube(client, videoId));
+  const [meta, result] = await Promise.all([
+    fetchOEmbed(videoId),
+    Promise.any(attempts).catch(() => null),
+  ]);
+
+  if (!result) {
+    return json({
+      success: false,
+      message: 'Could not extract video audio stream via Cloudflare Edge. Falling back to local server engine.',
+    }, 404);
+  }
+
+  const title = result.title || meta.title || `YouTube Video (${videoId})`;
+  const cleanTitle = title.replace(/[^\w\s\-.]+/g, '').replace(/\s+/g, ' ').trim();
+  const qs = new URLSearchParams({ stream: '1', title: cleanTitle, url: result.url });
+  if (result.legacy) qs.set('lg', '1');
+  return json({
+    success: true,
+    title,
+    author: result.author || meta.author || null,
+    duration: result.duration ?? null,
+    thumbnail_url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    audio_url: result.url,
+    stream_url: `${url.origin}/?${qs}`,
+    mime_type: result.mimeType,
+    quality: 'Studio Quality Audio (WAV)',
+  }, 200, { 'Cache-Control': 'no-store' });
+}
+
+function isLegacyRequest(request, url) {
+  if (url.pathname !== '/') return false;
+  if (request.method === 'POST') return true;
+  const q = url.searchParams;
+  return q.has('id') || q.has('v') || q.has('ping') || ((q.get('stream') === '1' || q.get('proxy') === '1') && (q.has('url') || q.has('stream_url')));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+
+    if (url.pathname === '/health' || url.pathname === '/ping' || (url.pathname === '/' && url.searchParams.has('ping'))) {
+      return json({ status: 'healthy', engine: 'Cloudflare Edge Audio Resolver 2.0', timestamp: new Date().toISOString() });
+    }
+
+    if (isLegacyRequest(request, url)) {
+      const q = url.searchParams;
+      if (q.get('stream') === '1' || q.get('proxy') === '1') {
+        // Old stream proxy: same parameters, routed through the safe proxy.
+        const p = new URL(url);
+        p.search = '';
+        p.searchParams.set('u', q.get('url') || q.get('stream_url'));
+        p.searchParams.set('title', q.get('title') || 'youtube_audio');
+        p.searchParams.set('ext', 'wav');
+        p.searchParams.set('dl', '1');
+        if (q.get('lg') === '1') p.searchParams.set('lg', '1');
+        return handleStream(request, p, env);
+      }
+      return handleLegacyResolve(request, url);
+    }
 
     if (url.pathname.startsWith('/api/')) {
       if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
