@@ -186,46 +186,62 @@ $('form').addEventListener('submit', async (e) => {
   $('bar').style.display = 'none';
   if (lastObjectUrl) { URL.revokeObjectURL(lastObjectUrl); lastObjectUrl = null; }
 
+  const skip = [];
+  const tried = [];
   try {
-    setStatus('Finding the audio…');
-    const res = await fetch(`/api/resolve?url=${encodeURIComponent($('url').value)}`);
-    const info = await res.json();
-    if (!info.success) {
-      if (info.details?.length) { $('errtext').textContent = info.details.join('\n'); $('errors').hidden = false; }
-      throw new Error(info.error || 'Could not find audio for this video.');
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      setStatus(attempt === 1 ? 'Finding the audio…' : `Trying another source (attempt ${attempt})…`);
+      const qs = new URLSearchParams({ url: $('url').value });
+      if (skip.length) qs.set('skip', skip.join(','));
+      const res = await fetch(`/api/resolve?${qs}`);
+      const info = await res.json();
+      if (!info.success) {
+        const lines = [...tried, ...(info.details || [])];
+        if (lines.length) { $('errtext').textContent = lines.join('\n'); $('errors').hidden = false; }
+        throw new Error(tried.length ? 'Every source failed for this video. Try again in a minute.' : (info.error || 'Could not find audio for this video.'));
+      }
+
+      $('thumb').src = info.thumbnail;
+      $('title').textContent = info.title;
+      $('meta').textContent = [info.author, fmtTime(info.duration), `${info.ext.toUpperCase()} via ${info.source}`].filter(Boolean).join(' · ');
+      $('info').style.display = 'flex';
+      $('orig').href = info.stream_url + '&dl=1';
+      $('orig').textContent = `Original .${info.ext} (not WAV)`;
+      $('orig').style.display = info.isWav ? 'none' : '';
+
+      let wav;
+      try {
+        const data = await download(info.stream_url, info.contentLength);
+        if (data.byteLength < 1024) throw new Error('source sent an empty file');
+        const fixed = info.isWav ? fixWavHeader(data) : null;
+        if (fixed) {
+          wav = new Blob([fixed], { type: 'audio/wav' });
+        } else {
+          setStatus('Converting to WAV…');
+          const ctx = new OfflineAudioContext(2, 1, Number($('rate').value));
+          let audio;
+          try { audio = await ctx.decodeAudioData(data); }
+          catch { throw new Error(`could not decode ${info.ext.toUpperCase()} audio`); }
+          wav = encodeWav(audio);
+        }
+      } catch (err) {
+        tried.push(`${info.source}: ${err.message}`);
+        if (!info.sourceKey) throw err;
+        skip.push(info.sourceKey);
+        continue;
+      }
+
+      lastObjectUrl = URL.createObjectURL(wav);
+      $('player').src = lastObjectUrl;
+      $('save').href = lastObjectUrl;
+      $('save').download = `${safeName(info.title)}.wav`;
+      $('result').style.display = 'block';
+      $('bar').value = 1;
+      setStatus(`Done · ${fmtMB(wav.size)}`);
+      return;
     }
-
-    $('thumb').src = info.thumbnail;
-    $('title').textContent = info.title;
-    $('meta').textContent = [info.author, fmtTime(info.duration), `${info.ext.toUpperCase()} via ${info.source}`].filter(Boolean).join(' · ');
-    $('info').style.display = 'flex';
-    $('orig').href = info.stream_url + '&dl=1';
-    $('orig').textContent = info.isWav ? 'Original (unfixed WAV)' : `Original .${info.ext} (not WAV)`;
-    $('orig').style.display = info.isWav ? 'none' : '';
-
-    const data = await download(info.stream_url, info.contentLength);
-
-    let wav;
-    const fixed = info.isWav ? fixWavHeader(data) : null;
-    if (fixed) {
-      wav = new Blob([fixed], { type: 'audio/wav' });
-    } else {
-      setStatus('Converting to WAV…');
-      const rate = Number($('rate').value);
-      const ctx = new OfflineAudioContext(2, 1, rate);
-      let audio;
-      try { audio = await ctx.decodeAudioData(data); }
-      catch { throw new Error(`Your browser can't decode ${info.ext.toUpperCase()} audio. Try Chrome or Firefox, or download the original file.`); }
-      wav = encodeWav(audio);
-    }
-
-    lastObjectUrl = URL.createObjectURL(wav);
-    $('player').src = lastObjectUrl;
-    $('save').href = lastObjectUrl;
-    $('save').download = `${safeName(info.title)}.wav`;
-    $('result').style.display = 'block';
-    $('bar').value = 1;
-    setStatus(`Done · ${fmtMB(wav.size)}`);
+    $('errtext').textContent = tried.join('\n'); $('errors').hidden = false;
+    throw new Error('Every source failed for this video. Try again in a minute.');
   } catch (err) {
     setStatus(err.message, true);
   } finally {

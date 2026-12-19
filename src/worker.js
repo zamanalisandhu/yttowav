@@ -220,28 +220,32 @@ async function tryInnertube(client, videoId) {
   };
 }
 
-async function resolve(videoId, env) {
+async function resolve(videoId, env, skip = new Set()) {
   const errors = [];
 
-  if (env.COBALT_API_URL) {
+  if (env.COBALT_API_URL && !skip.has('cobalt-private')) {
     try {
-      return { source: 'cobalt-private', ...(await tryCobalt(env.COBALT_API_URL, env.COBALT_API_KEY, videoId)) };
+      return { source: 'cobalt-private', sourceKey: 'cobalt-private', ...(await tryCobalt(env.COBALT_API_URL, env.COBALT_API_KEY, videoId)) };
     } catch (e) {
       errors.push(`cobalt-private: ${e.message}`);
     }
   }
 
   for (const client of CLIENTS) {
+    const key = `innertube-${client.name.toLowerCase()}`;
+    if (skip.has(key) || skip.has('innertube')) continue;
     try {
-      return { source: `innertube-${client.name.toLowerCase()}`, ...(await tryInnertube(client, videoId)) };
+      return { source: key, sourceKey: key, ...(await tryInnertube(client, videoId)) };
     } catch (e) {
       errors.push(`innertube ${client.name}: ${e.message}`);
     }
   }
 
   for (const base of cobaltList(env)) {
+    const key = `cobalt:${hostOf(base)}`;
+    if (skip.has(key) || skip.has('cobalt-public')) continue;
     try {
-      return { source: `cobalt-public (${hostOf(base)})`, ...(await tryCobalt(base, null, videoId)) };
+      return { source: `cobalt-public (${hostOf(base)})`, sourceKey: key, ...(await tryCobalt(base, null, videoId)) };
     } catch (e) {
       errors.push(`cobalt ${hostOf(base)}: ${e.message}`);
     }
@@ -261,7 +265,7 @@ async function handleResolve(url, env) {
 
   const [meta, result] = await Promise.all([
     fetchOEmbed(videoId),
-    resolve(videoId, env).catch((e) => e),
+    resolve(videoId, env, new Set((url.searchParams.get('skip') || '').split(',').map((s) => s.trim()).filter(Boolean))).catch((e) => e),
   ]);
 
   if (result instanceof Error) {
@@ -279,6 +283,7 @@ async function handleResolve(url, env) {
     duration: result.duration ?? null,
     thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
     source: result.source,
+    sourceKey: result.sourceKey,
     mimeType: result.mimeType,
     ext: result.ext,
     isWav: result.ext === 'wav',
@@ -324,7 +329,28 @@ async function handleStream(request, url, env) {
   if (url.searchParams.get('dl') === '1') out.set('Content-Disposition', contentDisposition(url.searchParams.get('title'), ext));
   out.set('Cache-Control', 'no-store');
 
-  return new Response(upstream.body, { status: upstream.status, headers: out });
+  // Cobalt sometimes answers 200 with an empty body when it couldn't get the
+  // video. Look at the first chunk so the page can try another source.
+  if (!upstream.body) return json({ error: 'Empty response from source.', empty: true }, 502);
+  const reader = upstream.body.getReader();
+  let first;
+  try {
+    first = await reader.read();
+  } catch (e) {
+    return json({ error: `Upstream read failed: ${e.message}` }, 502);
+  }
+  if (first.done || !first.value || first.value.length === 0) {
+    return json({ error: 'Empty response from source.', empty: true }, 502);
+  }
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(first.value); },
+    async pull(controller) {
+      const { done, value } = await reader.read();
+      if (done) controller.close(); else controller.enqueue(value);
+    },
+    cancel(reason) { return reader.cancel(reason); },
+  });
+  return new Response(body, { status: upstream.status, headers: out });
 }
 
 export default {
