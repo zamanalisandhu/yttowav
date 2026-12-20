@@ -197,13 +197,14 @@ export default {
     };
 
     // All profiles run at the same time; the first one with audio wins.
-    // YouTube's bot check comes and goes, so a failed round is tried again,
-    // but no new round starts after 3.5 s (yt-to-wav.com waits 4.5 s).
+    // YouTube's bot check lasts a few seconds, so failed rounds are retried
+    // with growing pauses, all inside yt-to-wav.com's 4.5 s wait.
+    const pauses = [0, 700, 1000, 1200];
     let found = null;
-    for (let round = 1; round <= 3 && !found; round++) {
+    for (let round = 1; round <= pauses.length && !found; round++) {
       if (round > 1) {
-        if (Date.now() - startedAt > 3500) break;
-        await new Promise((r) => setTimeout(r, 200));
+        if (Date.now() - startedAt + pauses[round - 1] > 3300) break;
+        await new Promise((r) => setTimeout(r, pauses[round - 1]));
       }
       try {
         found = await Promise.any(clientProfiles.map((client) => tryClient(client, round)));
